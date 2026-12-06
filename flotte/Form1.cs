@@ -4,148 +4,107 @@ namespace flotte
 {
     public partial class Form1 : Form
     {
-        private readonly FleetContext _context = new();
-
         public Form1()
         {
             InitializeComponent();
-            FormClosed += (_, _) => _context.Dispose();
-            _context.Database.Migrate();
-            LoadVehicles();
         }
 
-        private void LoadVehicles()
+        private void Form1_Load(object? sender, EventArgs e)
         {
-            vehicleGrid.DataSource = _context.Vehicles
-                .AsNoTracking()
-                .OrderBy(v => v.Id)
-                .ToList();
-        }
-
-        private void AddVehicle_Click(object? sender, EventArgs e)
-        {
-            if (!TryReadVehicle(out var vehicle))
+            if (DesignMode)
             {
                 return;
             }
-
-            _context.Vehicles.Add(vehicle);
-            _context.SaveChanges();
-            LoadVehicles();
-            ClearInputs();
-        }
-
-        private void UpdateVehicle_Click(object? sender, EventArgs e)
-        {
-            if (vehicleGrid.CurrentRow?.DataBoundItem is not Vehicle selectedVehicle)
-            {
-                MessageBox.Show("Sélectionnez un véhicule à modifier.", "Modification", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (!TryReadVehicle(out var vehicle))
-            {
-                return;
-            }
-
-            var storedVehicle = _context.Vehicles.Find(selectedVehicle.Id);
-            if (storedVehicle is null)
-            {
-                return;
-            }
-
-            storedVehicle.Matricule = vehicle.Matricule;
-            storedVehicle.Marque = vehicle.Marque;
-            storedVehicle.Modele = vehicle.Modele;
-            storedVehicle.Kilométrage = vehicle.Kilométrage;
-            storedVehicle.NextServiceKm = vehicle.NextServiceKm;
 
             try
             {
-                _context.SaveChanges();
-                LoadVehicles();
-                ClearInputs();
+                using (FleetContext context = new FleetContext())
+                {
+                    context.Database.Migrate();
+                }
+                RefreshStats();
             }
-            catch (DbUpdateException ex)
+            catch (Exception ex)
             {
-                MessageBox.Show($"Impossible de modifier le véhicule : {ex.InnerException?.Message ?? ex.Message}", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Erreur lors de l'initialisation de la base de données :\n" + ex.Message,
+                    "Erreur",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
-        private void DeleteVehicle_Click(object? sender, EventArgs e)
+        // Calcule les statistiques avec des collections List<T> et l'interface ICout (comme dans le cours)
+        private void RefreshStats()
         {
-            if (vehicleGrid.CurrentRow?.DataBoundItem is not Vehicle selectedVehicle)
+            using (FleetContext context = new FleetContext())
             {
-                MessageBox.Show("Sélectionnez un véhicule à supprimer.", "Suppression", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                List<Vehicle> vehicles = context.Vehicles.ToList();
+                List<User> users = context.Users.ToList();
+                List<Voyages> voyages = context.Voyages.ToList();
+                List<Carburant> carburants = context.Carburants.ToList();
+                List<Maintenance> maintenances = context.Maintenances.ToList();
+
+                // Liste hétérogène regroupant toutes les opérations (classe mère OperationVehicule)
+                List<OperationVehicule> operations = new List<OperationVehicule>();
+                operations.AddRange(voyages);
+                operations.AddRange(carburants);
+                operations.AddRange(maintenances);
+
+                // On additionne uniquement les opérations qui implémentent l'interface ICout
+                float coutTotal = 0;
+                foreach (OperationVehicule op in operations)
+                {
+                    if (op is ICout depense)
+                    {
+                        coutTotal += depense.CalculerCout();
+                    }
+                }
+
+                lblStatVehicles.Text = "Véhicules : " + vehicles.Count;
+                lblStatUsers.Text = "Conducteurs : " + users.Count;
+                lblStatVoyages.Text = "Trajets : " + voyages.Count;
+                lblStatTotalCost.Text = "Coût total : " + coutTotal.ToString("N2") + " DT";
             }
-
-            var confirmation = MessageBox.Show(
-                $"Supprimer le véhicule {selectedVehicle.Matricule} ?",
-                "Confirmation",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (confirmation != DialogResult.Yes)
-            {
-                return;
-            }
-
-            _context.Vehicles.Remove(_context.Vehicles.Find(selectedVehicle.Id)!);
-            _context.SaveChanges();
-            LoadVehicles();
-            ClearInputs();
         }
 
-        private bool TryReadVehicle(out Vehicle vehicle)
+        private void OpenForm(Form form)
         {
-            vehicle = new Vehicle();
-
-            if (string.IsNullOrWhiteSpace(matriculeText.Text) ||
-                string.IsNullOrWhiteSpace(marqueText.Text) ||
-                string.IsNullOrWhiteSpace(modeleText.Text))
+            using (form)
             {
-                MessageBox.Show("La matricule, la marque et le modèle sont obligatoires.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
+                form.ShowDialog(this);
             }
-
-            if (!double.TryParse(kilometrageText.Text, out var kilometrage) ||
-                !double.TryParse(nextServiceText.Text, out var nextServiceKm))
-            {
-                MessageBox.Show("Le kilométrage doit être numérique.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
-            }
-
-            vehicle.Matricule = matriculeText.Text.Trim();
-            vehicle.Marque = marqueText.Text.Trim();
-            vehicle.Modele = modeleText.Text.Trim();
-            vehicle.Kilométrage = kilometrage;
-            vehicle.NextServiceKm = nextServiceKm;
-            return true;
+            RefreshStats();
         }
 
-        private void VehicleGrid_SelectionChanged(object? sender, EventArgs e)
+        private void btnVehicles_Click(object? sender, EventArgs e)
         {
-            if (vehicleGrid.CurrentRow?.DataBoundItem is not Vehicle vehicle)
-            {
-                return;
-            }
-
-            matriculeText.Text = vehicle.Matricule;
-            marqueText.Text = vehicle.Marque;
-            modeleText.Text = vehicle.Modele;
-            kilometrageText.Text = vehicle.Kilométrage.ToString();
-            nextServiceText.Text = vehicle.NextServiceKm.ToString();
+            OpenForm(new VehiclesForm());
         }
 
-        private void ClearInputs()
+        private void btnUsers_Click(object? sender, EventArgs e)
         {
-            matriculeText.Clear();
-            marqueText.Clear();
-            modeleText.Clear();
-            kilometrageText.Clear();
-            nextServiceText.Clear();
+            OpenForm(new UsersForm());
         }
 
+        private void btnVoyages_Click(object? sender, EventArgs e)
+        {
+            OpenForm(new VoyagesForm());
+        }
+
+        private void btnCarburant_Click(object? sender, EventArgs e)
+        {
+            OpenForm(new CarburantForm());
+        }
+
+        private void btnMaintenance_Click(object? sender, EventArgs e)
+        {
+            OpenForm(new MaintenanceForm());
+        }
+
+        private void btnDirections_Click(object? sender, EventArgs e)
+        {
+            OpenForm(new DirectionsForm());
+        }
     }
 }

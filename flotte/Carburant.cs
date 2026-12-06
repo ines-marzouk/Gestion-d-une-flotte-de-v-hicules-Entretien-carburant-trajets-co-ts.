@@ -1,36 +1,38 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace flotte
+﻿namespace flotte
 {
-    internal class Carburant
+    internal class Carburant : OperationVehicule, ICout
     {
-        public int Id { get; set; }
-        public int VehicleId { get; set; }
-        public DateTime Date { get; set; }
         public float Liters { get; set; }
         public float PrixParLiter { get; set; }
         public float Kilometrage { get; set; }
-        public float TotalCost => Liters * PrixParLiter;
 
-        public Carburant()
+        // Propriété calculée en lecture seule
+        public float TotalCost
+        {
+            get { return Liters * PrixParLiter; }
+        }
+
+        public Carburant() : base()
         {
         }
 
         public Carburant(int vehicleId, DateTime date, float liters, float prixParLiter, float kilometrage)
+            : base(vehicleId, date)
         {
-            VehicleId = vehicleId;
-            Date = date;
-            Liters = liters;
-            PrixParLiter = prixParLiter;
-            Kilometrage = kilometrage;
+            this.Liters = liters;
+            this.PrixParLiter = prixParLiter;
+            this.Kilometrage = kilometrage;
         }
+
+        // Implémentation de l'interface ICout
+        public float CalculerCout()
+        {
+            return TotalCost;
+        }
+
         public override string ToString()
         {
-            return $"#{Id} VehicleId: {VehicleId}, Date: {Date}, Liters: {Liters}, PrixParLiter: {PrixParLiter}, Kilometrage: {Kilometrage}, TotalCost: {TotalCost}";
-
+            return "#" + Id + " Véhicule:" + VehicleId + ", Date: " + Date.ToShortDateString() + ", Litres: " + Liters + ", Prix/L: " + PrixParLiter + ", Km: " + Kilometrage + ", Coût: " + TotalCost;
         }
-
     }
 }

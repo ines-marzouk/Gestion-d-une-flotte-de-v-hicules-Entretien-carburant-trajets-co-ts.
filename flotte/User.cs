@@ -1,35 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace flotte
 {
-    internal class User
+    internal class User : ContactBase
     {
-        public int Id { get; set; }
-        public string Nom { get; set; }
         public string Prenom { get; set; }
-        public string Email { get; set; }
-        public string Telephone { get; set; }
         public string NumPermis { get; set; }
 
-        public User()
+        public User() : base()
         {
+            Prenom = "";
+            NumPermis = "";
         }
 
-        public User(int id, string nom, string prenom, string email, string telephone, string numPermis)
+        public User(string nom, string prenom, string email, string telephone, string numPermis)
+            : base(nom, email, telephone)
         {
-            Id = id;
-            Nom = nom;
-            Prenom = prenom;
-            Email = email;
-            Telephone = telephone;
-            NumPermis = numPermis;
+            this.Prenom = prenom;
+            this.NumPermis = numPermis;
         }
+
         public override string ToString()
         {
-            return $"({Id} {Nom} {Prenom} - {Email} - {Telephone} (permis : {NumPermis})";
+            return "(" + Id + ") " + Nom + " " + Prenom + " - " + Email + " - " + Telephone + " (permis : " + NumPermis + ")";
         }
-
     }
 }

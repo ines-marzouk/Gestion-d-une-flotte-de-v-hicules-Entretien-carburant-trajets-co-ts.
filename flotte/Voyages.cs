@@ -1,39 +1,39 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace flotte
 {
-    internal class Voyages
+    internal class Voyages : OperationVehicule
     {
-        public int Id { get; set; }
-        public int VehicleId { get; set; }
         public string Driver { get; set; }
-        public DateTime Date { get; set; }
         public string Origin { get; set; }
         public string Destination { get; set; }
         public float StartKm { get; set; }
         public float EndKm { get; set; }
-        public float Distance => EndKm - StartKm;
 
-        public Voyages()
+        // Propriété calculée en lecture seule (comme dans le cours)
+        public float Distance
         {
+            get { return EndKm - StartKm; }
+        }
+
+        public Voyages() : base()
+        {
+            Driver = "";
+            Origin = "";
+            Destination = "";
         }
 
         public Voyages(int vehicleId, string driver, DateTime date, string origin, string destination, float startKm, float endKm)
+            : base(vehicleId, date)
         {
-            VehicleId = vehicleId;
-            Driver = driver;
-            Date = date;
-            Origin = origin;
-            Destination = destination;
-            StartKm = startKm;
-            EndKm = endKm;
+            this.Driver = driver;
+            this.Origin = origin;
+            this.Destination = destination;
+            this.StartKm = startKm;
+            this.EndKm = endKm;
         }
+
         public override string ToString()
         {
-            return $"#{Id} VehicleId: {VehicleId}, Driver: {Driver}, Date: {Date}, Origin: {Origin}, Destination: {Destination}, StartKm: {StartKm}, EndKm: {EndKm}, Distance: {Distance}";
-
+            return "#" + Id + " Véhicule:" + VehicleId + " - " + Driver + " - " + Date.ToShortDateString() + " - " + Origin + " -> " + Destination + " (" + Distance + " km)";
         }
     }
 }

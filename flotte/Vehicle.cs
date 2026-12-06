@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace flotte
 {
-    internal class Vehicle
+    internal class Vehicle : EntiteBase
     {
-        public int Id { get; set; }
         public string Matricule { get; set; }
         public string Marque { get; set; }
         public string Modele { get; set; }
@@ -15,18 +10,23 @@ namespace flotte
 
         public Vehicle()
         {
+            Matricule = "";
+            Marque = "";
+            Modele = "";
         }
 
         public Vehicle(string matricule, string marque, string modele, double kilometrage, double nextServiceKm)
         {
-            Matricule = matricule;
-            Marque = marque;
-            Modele = modele;
-            Kilométrage = kilometrage;
-            NextServiceKm = nextServiceKm;
+            this.Matricule = matricule;
+            this.Marque = marque;
+            this.Modele = modele;
+            this.Kilométrage = kilometrage;
+            this.NextServiceKm = nextServiceKm;
         }
 
-        public override string ToString() =>
-            $"#{Id} {Matricule} - {Marque} {Modele} - {Kilométrage} km";
+        public override string ToString()
+        {
+            return "#" + Id + " " + Matricule + " - " + Marque + " " + Modele + " - " + Kilométrage + " km";
+        }
     }
 }

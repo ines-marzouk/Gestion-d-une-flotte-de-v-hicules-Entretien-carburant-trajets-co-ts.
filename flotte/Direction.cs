@@ -1,35 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace flotte
 {
-    internal class Direction
+    internal class Direction : ContactBase
     {
-        public int Id { get; set; }
-        public string Nom { get; set; }
         public string Manager { get; set; }
-        public string Email { get; set; }
-        public string Telephone { get; set; }
         public string Address { get; set; }
 
-        public Direction()
+        public Direction() : base()
         {
+            Manager = "";
+            Address = "";
         }
 
-        public Direction(int id, string nom, string manager, string email, string telephone, string address)
+        public Direction(string nom, string manager, string email, string telephone, string address)
+            : base(nom, email, telephone)
         {
-            Id = id;
-            Nom = nom;
-            Manager = manager;
-            Email = email;
-            Telephone = telephone;
-            Address = address;
+            this.Manager = manager;
+            this.Address = address;
         }
 
         public override string ToString()
         {
-            return $"{Id} {Nom} - responsable : {Manager} - {Email} - {Telephone} - {Address}";
+            return Id + " " + Nom + " - responsable : " + Manager + " - " + Email + " - " + Telephone + " - " + Address;
         }
     }
 }
